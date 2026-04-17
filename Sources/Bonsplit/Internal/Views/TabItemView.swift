@@ -45,6 +45,7 @@ struct TabItemView: View {
     let controlShortcutDigit: Int?
     let showsControlShortcutHint: Bool
     let shortcutModifierSymbol: String
+    let fixedWidth: CGFloat?
     let contextMenuState: TabContextMenuState
     let onSelect: () -> Void
     let onClose: () -> Void
@@ -166,8 +167,8 @@ struct TabItemView: View {
         .padding(.horizontal, TabBarMetrics.tabHorizontalPadding)
         .offset(y: isSelected ? 0.5 : 0)
         .frame(
-            minWidth: TabBarMetrics.tabMinWidth,
-            maxWidth: TabBarMetrics.tabMaxWidth,
+            minWidth: fixedWidth ?? TabBarMetrics.tabMinWidth,
+            maxWidth: fixedWidth ?? TabBarMetrics.tabMaxWidth,
             minHeight: TabBarMetrics.tabHeight,
             maxHeight: TabBarMetrics.tabHeight
         )
@@ -441,13 +442,6 @@ struct TabItemView: View {
                     .fill(TabBarColors.hoveredTabBackground(for: appearance))
             } else {
                 Color.clear
-            }
-
-            // Top accent indicator for selected tab
-            if isSelected {
-                Rectangle()
-                    .fill(Color.accentColor)
-                    .frame(height: TabBarMetrics.activeIndicatorHeight)
             }
 
             // Right border separator

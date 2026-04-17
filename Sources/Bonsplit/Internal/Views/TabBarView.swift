@@ -114,18 +114,15 @@ struct TabBarView: View {
             // Scrollable tabs with fade overlays
             GeometryReader { containerGeo in
                 ScrollViewReader { proxy in
+                    let perTabWidth = computeTabWidth(containerWidth: containerGeo.size.width)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: TabBarMetrics.tabSpacing) {
                             ForEach(Array(pane.tabs.enumerated()), id: \.element.id) { index, tab in
-                                tabItem(for: tab, at: index)
+                                tabItem(for: tab, at: index, width: perTabWidth)
                                     .id(tab.id)
                             }
-
-                            // Unified drop zone after the last tab.
-                            dropZoneAfterTabs
                         }
                         .padding(.horizontal, TabBarMetrics.barPadding)
-                        .padding(.trailing, showSplitButtons ? 114 : 0)
                         .animation(nil, value: pane.tabs.map(\.id))
                         .background(
                             GeometryReader { contentGeo in
@@ -239,8 +236,14 @@ struct TabBarView: View {
 
     // MARK: - Tab Item
 
+    private func computeTabWidth(containerWidth: CGFloat) -> CGFloat {
+        let count = max(1, pane.tabs.count)
+        let available = max(0, containerWidth)
+        return max(TabBarMetrics.tabMinWidth, available / CGFloat(count))
+    }
+
     @ViewBuilder
-    private func tabItem(for tab: TabItem, at index: Int) -> some View {
+    private func tabItem(for tab: TabItem, at index: Int, width: CGFloat) -> some View {
         let contextMenuState = contextMenuState(for: tab, at: index)
         let showsZoomIndicator = splitViewController.zoomedPaneId == pane.id && pane.selectedTabId == tab.id
         TabItemView(
@@ -252,6 +255,7 @@ struct TabBarView: View {
             controlShortcutDigit: tabControlShortcutDigit(for: index, tabCount: pane.tabs.count),
             showsControlShortcutHint: showsControlShortcutHints,
             shortcutModifierSymbol: controlKeyMonitor.shortcutModifierSymbol,
+            fixedWidth: width,
             contextMenuState: contextMenuState,
             onSelect: {
                 // Tab selection must be instant. Animating this transaction causes the pane
